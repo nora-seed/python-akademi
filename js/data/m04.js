@@ -1,0 +1,198 @@
+import { p, code, tip, warn, info, list, table, task, q } from './helpers.js';
+
+export default {
+  id: 'm04',
+  level: 'baslangic',
+  title: 'Stringler (Metinler)',
+  icon: '🔤',
+  description: 'Metinleri dilimle, metotlarla işle, f-string ile biçimlendir ve kaçış karakterlerini öğren.',
+  lessons: [
+    {
+      id: 'm04-l01',
+      title: 'İndeksleme ve Dilimleme',
+      minutes: 7,
+      goal: 'Bir metnin karakterlerine indeksle ve dilimlerle eriş.',
+      sections: [
+        p('Stringler karakter dizisidir. Her karakterin bir indeksi vardır; indeksler <strong>0’dan</strong> başlar. Negatif indeksler sondan sayar.'),
+        code(`metin = "Python"\n\nprint(metin[0])    # P\nprint(metin[1])    # y\nprint(metin[-1])   # n\nprint(metin[-2])   # o`, { caption: 'İndeksleme' }),
+        p('Dilimleme <code>[başlangıç:bitiş:adım]</code> biçimindedir; bitiş indeksi dahil edilmez.'),
+        code(`metin = "Python"\nprint(metin[0:3])   # Pyt\nprint(metin[:3])    # Pyt\nprint(metin[3:])    # hon\nprint(metin[::2])   # Pto\nprint(metin[::-1])  # nohtyP`, { caption: 'Dilimleme' }),
+        info('Stringler değiştirilemez (immutable). <code>metin[0] = "J"</code> hata verir; yeni bir string oluşturmalısın.'),
+      ],
+      task: task(
+        '<code>metin = "Python"</code> için <code>ilk</code> (P), <code>son</code> (n), <code>orta</code> (yth) ve <code>ters</code> (nohtyP) değişkenlerini oluştur.',
+        'metin = "Python"\n\nilk = \nson = \norta = \nters = \n',
+        [
+          'assert ilk == "P"',
+          'assert son == "n"',
+          'assert orta == "yth"',
+          'assert ters == "nohtyP"',
+        ],
+        'metin = "Python"\nilk = metin[0]\nson = metin[-1]\norta = metin[1:4]\nters = metin[::-1]',
+        'İlk karakter için [0], son için [-1], 1–3 arası için [1:4], ters için [::-1].',
+      ),
+      quiz: [
+        q('"Python"[0] nedir?', ['P', 'y', 'n', 'Hata'], 0, 'İndeksler 0’dan başlar; ilk karakter P’dir.'),
+        q('"Python"[1:4] nedir?', ['Pyt', 'yth', 'ytho', 'tho'], 1, '1, 2 ve 3. indeksler alınır; 4 dahil değildir.'),
+        q('Bir metni ters çevirmek için hangi dilim kullanılır?', ['[::-1]', '[1:]', '[-1]', '[:0]'], 0, 'Adım -1 olduğunda dilim sondan başa doğru ilerler.'),
+      ],
+    },
+    {
+      id: 'm04-l02',
+      title: 'String Metotları',
+      minutes: 8,
+      goal: 'strip, upper, lower, replace, split ve join gibi metotları kullan.',
+      sections: [
+        p('Stringlerin hazır metotları vardır. Metotlar yeni bir string döndürür; orijinali değiştirmez.'),
+        table(
+          ['Metot', 'Görevi', 'Örnek'],
+          [
+            ['strip()', 'Baştaki/sondaki boşlukları siler', '"  py  ".strip() → "py"'],
+            ['upper()', 'Büyük harfe çevirir', '"py".upper() → "PY"'],
+            ['lower()', 'Küçük harfe çevirir', '"PY".lower() → "py"'],
+            ['replace(a,b)', 'a’yı b ile değiştirir', '"py".replace("p","j") → "jy"'],
+            ['split(sep)', 'Ayırıcıya göre böler', '"a,b".split(",") → ["a","b"]'],
+            ['join(liste)', 'Elemanları birleştirir', '"-".join(["a","b"]) → "a-b"'],
+            ['startswith(x)', 'x ile başlıyor mu?', '"python".startswith("py") → True'],
+          ],
+        ),
+        code(`metin = "  Python Öğreniyorum  "\nprint(metin.strip())\nprint(metin.upper())\nprint(metin.lower())\nprint(metin.replace("Python", "Java"))\nprint(metin.split())\nprint("-".join(["a", "b", "c"]))`, { caption: 'Metotlar' }),
+        tip('Metotları zincirleyebilirsin: <code>"  py  ".strip().upper()</code> → <code>"PY"</code>.'),
+        warn('Stringler immutable olduğu için <code>metin.strip()</code> sonucu kullanmalısın; <code>metin</code> kendiliğinden değişmez.'),
+      ],
+      task: task(
+        '<code>kirli = "  python  "</code> değerini temizleyip büyük harfe çevirerek <code>temiz</code> değişkenine ata. Ayrıca <code>"elma,armut,kiraz"</code> metnini virgülden bölüp <code>" | "</code> ile birleştirerek <code>birlesik</code> oluştur.',
+        'kirli = "  python  "\n\n# temiz ve birlesik değişkenlerini oluştur\n',
+        [
+          'assert temiz == "PYTHON"',
+          'assert birlesik == "elma | armut | kiraz"',
+        ],
+        'kirli = "  python  "\ntemiz = kirli.strip().upper()\nbirlesik = " | ".join("elma,armut,kiraz".split(","))',
+        'strip() ile boşlukları sil, upper() ile büyüt. split(",") ve " | ".join(...) kullan.',
+      ),
+      quiz: [
+        q('"  py  ".strip() sonucu nedir?', ['"py"', '"  py"', '"py  "', '"  py  "'], 0, 'strip() iki taraftaki boşlukları kaldırır.'),
+        q('"a,b,c".split(",") sonucu nedir?', ['"abc"', '["a","b","c"]', '["a,b,c"]', '("a","b","c")'], 1, 'split() ayırıcıya göre parçalara böler ve liste döndürür.'),
+        q('String metotları orijinal metni değiştirir mi?', [
+          'Evet, her zaman',
+          'Hayır, yeni string döndürür',
+          'Sadece upper() değiştirir',
+          'Sadece replace() değiştirir',
+        ], 1, 'Stringler immutable’dır; metotlar yeni bir değer döndürür.'),
+      ],
+    },
+    {
+      id: 'm04-l03',
+      title: 'f-string ile Biçimlendirme',
+      minutes: 8,
+      goal: 'Değişkenleri metne yerleştirmeyi ve sayıları biçimlendirmeyi öğren.',
+      sections: [
+        p('f-string, string’in başına <code>f</code> koyarak süslü parantez içinde ifade kullanmanı sağlar. En okunaklı biçimlendirme yöntemidir.'),
+        code(`ad = "Ada"\nyas = 21\nprint(f"{ad} {yas} yaşında.")\nprint(f"Gelecek yıl {yas + 1} yaşında olacak.")`, { caption: 'Temel f-string' }),
+        p('Biçim belirteçleriyle ondalık basamak, hizalama ve sıfır dolgusu yapabilirsin:'),
+        code(`pi = 3.14159\nprint(f"{pi:.2f}")      # 3.14\nprint(f"{42:05d}")      # 00042\nprint(f"{'Python':>10}") # sağa hizalı\nprint(f"{0.75:.0%}")    # 75%`, { caption: 'Biçim belirteçleri' }),
+        tip('f-string içinde fonksiyon çağırabilirsin: <code>f"{isim.upper()}"</code>.'),
+        warn('f-string’de süslü parantez yazdırmak için <code>{{</code> ve <code>}}</code> kullanılır.'),
+      ],
+      task: task(
+        '<code>ad = "Ada"</code>, <code>yas = 21</code> ve <code>fiyat = 19.5</code> ile <code>mesaj</code> = “Ada 21 yaşında.” ve <code>etiket</code> = “19.50 TL” oluştur (iki ondalık basamak).',
+        'ad = "Ada"\nyas = 21\nfiyat = 19.5\n\nmesaj = \netiket = \n',
+        [
+          'assert mesaj == "Ada 21 yaşında."',
+          'assert etiket == "19.50 TL"',
+        ],
+        'ad = "Ada"\nyas = 21\nfiyat = 19.5\nmesaj = f"{ad} {yas} yaşında."\netiket = f"{fiyat:.2f} TL"',
+        'f-string içinde değişkenleri { } içine yaz; fiyat için :.2f kullan.',
+      ),
+      quiz: [
+        q('f"{3.14159:.2f}" sonucu nedir?', ['3.14', '3.14159', '3.1', '3.142'], 0, '.2f iki ondalık basamak gösterir.'),
+        q('f-string hangi harfle başlar?', ['s', 'f', 'str', 'format'], 1, 'String’in önüne f harfi eklenir.'),
+        q('f"{42:05d}" sonucu nedir?', ['42', '00042', '42.00', '5'], 1, '05d, en az 5 haneli ve başında sıfırlar olacak şekilde biçimlendirir.'),
+      ],
+    },
+    {
+      id: 'm04-l04',
+      title: 'Kaçış Karakterleri ve Raw String',
+      minutes: 6,
+      goal: '\\n, \\t gibi kaçış karakterlerini ve r-string kullanımını öğren.',
+      sections: [
+        p('Kaçış karakterleri, string içinde özel anlam taşıyan karakterlerdir:'),
+        table(
+          ['Karakter', 'Anlamı'],
+          [
+            ['\\n', 'Yeni satır'],
+            ['\\t', 'Sekme'],
+            ['\\\\', 'Ters bölü'],
+            ['\\"', 'Çift tırnak'],
+            ["\\'", 'Tek tırnak'],
+          ],
+        ),
+        code(`print("Birinci satır\\nİkinci satır")\nprint("Ad\\tSoyad")\nprint("C:\\\\Users\\\\Ada")`, { caption: 'Kaçış karakterleri' }),
+        p('Windows yolları gibi çok sayıda ters bölü içeren metinlerde <code>r</code> öneki (raw string) okunabilirliği artırır:'),
+        code(`print(r"C:\\Users\\Ada\\Belgeler")`, { caption: 'Raw string' }),
+        warn('Raw string sonunda tek sayıda ters bölü olamaz: <code>r"abc\\"</code> sözdizimi hatası verir.'),
+      ],
+      task: task(
+        '<code>satirlar</code> değişkenine “a” ve “b”yi iki satır olarak; <code>yol</code> değişkenine raw string ile <code>C:\\Users\\Ada</code> yaz.',
+        'satirlar = \nyol = \n',
+        [
+          'assert satirlar == "a\\nb"',
+          'assert yol == r"C:\\Users\\Ada"',
+        ],
+        'satirlar = "a\\nb"\nyol = r"C:\\Users\\Ada"',
+        'İki satır için \\n kullan. Yol için string’in önüne r koy.',
+      ),
+      quiz: [
+        q('\\n ne yapar?', ['Sekme ekler', 'Yeni satır ekler', 'Ters bölü yazar', 'Hiçbir şey'], 1, '\\n yeni satır karakteridir.'),
+        q('r"C:\\Users" ifadesinde r ne işe yarar?', [
+          'Stringi büyütür',
+          'Kaçış karakterlerini yorumlamaz',
+          'Stringi sayıya çevirir',
+          'Yorum satırı yapar',
+        ], 1, 'Raw string, ters bölüleri olduğu gibi korur.'),
+        q('"Ad\\tSoyad" çıktısı nasıldır?', [
+          'AdSoyad',
+          'Ad Soyad',
+          'Ad    Soyad (sekmeli)',
+          'Ad\\tSoyad',
+        ], 2, '\\t sekme karakteri ekler.'),
+      ],
+    },
+    {
+      id: 'm04-l05',
+      title: 'Mini Proje: Metin Analizi',
+      minutes: 9,
+      goal: 'split, join, strip ve len ile bir cümleyi analiz et.',
+      sections: [
+        p('Bir metni kelimelere ayırıp uzunluğunu, kelime sayısını ve ilk/son kelimesini bulalım.'),
+        code(`cumle = "Python öğrenmek çok keyifli"\nkelimeler = cumle.split()\n\nprint("Karakter:", len(cumle))\nprint("Kelime:", len(kelimeler))\nprint("İlk:", kelimeler[0])\nprint("Son:", kelimeler[-1])\nprint("Birleşik:", " ".join(kelimeler))`, { caption: 'Metin analizi' }),
+        p('<code>len()</code> bir stringin karakter sayısını, bir listenin eleman sayısını verir.'),
+        tip('Noktalama işaretlerini temizlemek için <code>replace()</code> veya düzenli ifadeler (ileri seviye) kullanılabilir.'),
+      ],
+      task: task(
+        '<code>cumle = "  Python öğrenmek çok keyifli  "</code> için: <code>temiz</code> (boşluksuz), <code>kelimeler</code> (liste), <code>kelime_sayisi</code>, <code>ilk_kelime</code>, <code>son_kelime</code> ve <code>toplam_karakter</code> değişkenlerini oluştur.',
+        'cumle = "  Python öğrenmek çok keyifli  "\n\n# değişkenleri oluştur\n',
+        [
+          'assert temiz == "Python öğrenmek çok keyifli"',
+          'assert kelimeler == ["Python", "öğrenmek", "çok", "keyifli"]',
+          'assert kelime_sayisi == 4',
+          'assert ilk_kelime == "Python"',
+          'assert son_kelime == "keyifli"',
+          'assert toplam_karakter == len(temiz)',
+        ],
+        'cumle = "  Python öğrenmek çok keyifli  "\ntemiz = cumle.strip()\nkelimeler = temiz.split()\nkelime_sayisi = len(kelimeler)\nilk_kelime = kelimeler[0]\nson_kelime = kelimeler[-1]\ntoplam_karakter = len(temiz)',
+        'Önce strip() ile temizle; sonra split(), len() ve indeksleri kullan.',
+      ),
+      quiz: [
+        q('"a b c".split() sonucu nedir?', ['"abc"', '["a","b","c"]', '3', '["a b c"]'], 1, 'Boşluklara göre böler ve liste döndürür.'),
+        q('len("Python") sonucu nedir?', ['5', '6', '7', 'Hata'], 1, 'Python 6 karakterlidir.'),
+        q('["a","b"] elemanlarını "|" ile birleştiren ifade hangisidir?', [
+          '"|".join(["a","b"])',
+          'join("|", ["a","b"])',
+          '"a".join("|", "b")',
+          'split("|")',
+        ], 0, 'Ayırıcı string üzerinden join() çağrılır.'),
+      ],
+    },
+  ],
+};

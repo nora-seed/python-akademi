@@ -1,0 +1,21 @@
+# Bağımlılıklar / üretilen dosyalar
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+
+# Günlükler ve geçici çıktılar
+*.log
+*.tmp
+deneme.txt
+notlar.txt
+satirlar.txt
+gunluk.txt
+
+# Editör
+.vscode/
+.idea/

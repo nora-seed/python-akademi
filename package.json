@@ -1,0 +1,12 @@
+{
+  "name": "python-akademi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sıfırdan ileri seviyeye Türkçe Python eğitimi — offline PWA",
+  "scripts": {
+    "verify": "node scripts/verify-content.mjs",
+    "serve": "python3 -m http.server 8080",
+    "icons": "node scripts/gen_icons.mjs"
+  }
+}

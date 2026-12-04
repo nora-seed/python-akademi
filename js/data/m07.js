@@ -1,0 +1,195 @@
+import { p, code, tip, warn, info, list, table, task, q } from './helpers.js';
+
+export default {
+  id: 'm07',
+  level: 'orta',
+  title: 'Modüller, Paketler ve Ortam',
+  icon: '🧰',
+  description: 'Hazır kütüphaneleri kullan, kendi modülünü yaz, pip/venv ve JSON/CSV ile çalış.',
+  lessons: [
+    {
+      id: 'm07-l01',
+      title: 'import ve from ... import',
+      minutes: 7,
+      goal: 'Modül içe aktarmanın farklı biçimlerini öğren.',
+      sections: [
+        p('Python’un gücü büyük ölçüde modüllerden gelir. Bir modülü <code>import</code> ile içe aktarıp içindeki fonksiyonlara erişebilirsin.'),
+        code(`import math\nprint(math.sqrt(16))\nprint(math.pi)\n\nfrom math import sqrt, pi\nprint(sqrt(25))\nprint(pi)`, { caption: 'import biçimleri' }),
+        p('Uzun modül adlarını kısaltmak için <code>as</code> kullanılır:'),
+        code(`import datetime as dt\nprint(dt.date.today())`, { caption: 'Takma ad' }),
+        p('Kendi yazdığın bir dosyayı da modül olarak içe aktarabilirsin: <code>import benim_modulum</code>. Dosya, çalıştığın dizinde veya Python yolunda olmalıdır.'),
+        warn('Modül adı ile değişken adı çakışırsa gölgeleme olur. Örneğin <code>math = 5</code> yazarsan artık <code>math.sqrt</code> kullanamazsın.'),
+      ],
+      task: task(
+        '<code>math</code> modülünü kullanarak 81’in karekökünü <code>karekok</code>; <code>pi</code> ile yarıçapı 2 olan dairenin alanını <code>daire_alani</code> değişkenine hesapla.',
+        'import math\n\nkarekok = \ndaire_alani = \n',
+        [
+          'assert karekok == 9.0',
+          'assert abs(daire_alani - 12.566370614359172) < 1e-9',
+        ],
+        'import math\nkarekok = math.sqrt(81)\ndaire_alani = math.pi * 2 ** 2',
+        'math.sqrt() ve math.pi kullan.',
+      ),
+      quiz: [
+        q('math modülündeki sqrt fonksiyonuna nasıl erişilir?', ['sqrt.math()', 'math.sqrt()', 'import sqrt', 'math->sqrt()'], 1, 'Modül adı nokta fonksiyon adı biçiminde erişilir.'),
+        q('from math import pi ne yapar?', [
+          'math’i içe aktarır',
+          'Sadece pi’yi içe aktarır',
+          'pi’yi siler',
+          'Yeni modül oluşturur',
+        ], 1, 'Belirtilen ismi doğrudan kullanılabilir hale getirir.'),
+        q('import numpy as np ne anlama gelir?', [
+          'numpy’yi np adıyla içe aktarır',
+          'np’yi numpy yapar',
+          'İki modülü birleştirir',
+          'Hata verir',
+        ], 0, 'as, takma ad verir.'),
+      ],
+    },
+    {
+      id: 'm07-l02',
+      title: 'Standart Kütüphane Turu',
+      minutes: 8,
+      goal: 'math, random ve datetime modülleriyle pratik işler yap.',
+      sections: [
+        p('Python, kutudan çıktığı haliyle zengin bir standart kütüphaneyle gelir. En sık kullanılanlardan bazıları:'),
+        table(
+          ['Modül', 'Ne işe yarar?'],
+          [
+            ['math', 'Karekök, trigonometri, sabitler'],
+            ['random', 'Rastgele sayı ve seçim'],
+            ['datetime', 'Tarih ve saat işlemleri'],
+            ['os', 'Dosya sistemi ve ortam değişkenleri'],
+            ['json', 'JSON okuma/yazma'],
+            ['csv', 'CSV okuma/yazma'],
+          ],
+        ),
+        code(`import random\nrandom.seed(42)          # tekrarlanabilir sonuç\nprint(random.randint(1, 10))\nprint(random.choice(["elma", "armut", "kiraz"]))\n\nimport datetime\nbugun = datetime.date.today()\nprint(bugun.year, bugun.month, bugun.day)`, { caption: 'random ve datetime' }),
+        info('<code>random.seed()</code>, rastgeleliği tekrarlanabilir yapar; testlerde ve örneklerde işe yarar.'),
+        tip('Bir modülün neler sunduğunu görmek için <code>dir(modul)</code> veya <code>help(modul)</code> kullanabilirsin.'),
+      ],
+      task: task(
+        '<code>random.seed(42)</code> ile 1–10 arasında bir sayı üretip <code>sayi</code> değişkenine ata; <code>datetime.date(2026, 5, 1)</code> tarihinin yılını <code>yil</code> değişkenine al.',
+        'import random\nimport datetime\n\nrandom.seed(42)\nsayi = \nyil = \n',
+        [
+          'assert 1 <= sayi <= 10',
+          'assert yil == 2026',
+        ],
+        'import random\nimport datetime\n\nrandom.seed(42)\nsayi = random.randint(1, 10)\nyil = datetime.date(2026, 5, 1).year',
+        'random.randint(1, 10) ve datetime.date(...).year kullan.',
+      ),
+      quiz: [
+        q('Rastgele sayı üretmek için hangi modül kullanılır?', ['math', 'random', 'datetime', 'os'], 1, 'random modülü rastgele sayı ve seçim sağlar.'),
+        q('datetime.date.today() ne döndürür?', ['Saat', 'Bugünün tarihi', 'Yıl', 'Zaman damgası'], 1, 'Bugünün tarihini date nesnesi olarak döndürür.'),
+        q('random.seed(42) ne yapar?', [
+          'Rastgeleliği sabitler',
+          'Sayıyı 42 yapar',
+          'Modülü siler',
+          'Hata verir',
+        ], 0, 'Aynı seed ile aynı rastgele diziyi üretir.'),
+      ],
+    },
+    {
+      id: 'm07-l03',
+      title: 'Kendi Modülün ve __name__',
+      minutes: 8,
+      goal: 'Bir Python dosyasını modül olarak kullanmayı ve çalıştırma kontrolünü öğren.',
+      sections: [
+        p('Her <code>.py</code> dosyası bir modüldür. Başka bir dosyadan <code>import dosya_adi</code> ile içe aktarabilirsin.'),
+        p('Python bir dosyayı doğrudan çalıştırdığında <code>__name__</code> değişkeni <code>"__main__"</code> olur. Dosya başka bir yerden import edildiğinde ise modülün adını alır. Bu sayede dosya hem kütüphane hem çalıştırılabilir program olabilir.'),
+        code(`# hesap.py\ndef topla(a, b):\n    return a + b\n\nif __name__ == "__main__":\n    print("Test:", topla(2, 3))`, { caption: 'hesap.py' }),
+        code(`# main.py\nimport hesap\nprint(hesap.topla(10, 5))`, { caption: 'Başka dosyadan kullanım', runnable: false }),
+        tip('Kütüphane dosyalarında test kodlarını <code>if __name__ == "__main__":</code> altına koy; import edildiğinde çalışmasın.'),
+        warn('Bu uygulamada tek dosya çalıştırdığımız için <code>__name__</code> değeri <code>"__main__"</code> olur.'),
+      ],
+      task: task(
+        '<code>__name__</code> değerini <code>modul_adi</code> değişkenine al. <code>if __name__ == "__main__":</code> bloğunda <code>calisti = True</code> yap.',
+        'modul_adi = \ncalisti = False\n\n# if __name__ kontrolünü yaz\n',
+        [
+          'assert modul_adi == "__main__"',
+          'assert calisti is True',
+        ],
+        'modul_adi = __name__\ncalisti = False\n\nif __name__ == "__main__":\n    calisti = True',
+        '__name__ değişkenini doğrudan kullan; if bloğunda calisti değişkenini True yap.',
+      ),
+      quiz: [
+        q('Dosya doğrudan çalıştırıldığında __name__ ne olur?', ['"main"', '"__main__"', 'Dosya adı', 'None'], 1, 'Doğrudan çalıştırılan dosyada __name__ "__main__" olur.'),
+        q('if __name__ == "__main__": ne işe yarar?', [
+          'Dosyayı siler',
+          'Sadece doğrudan çalıştırıldığında kodu çalıştırır',
+          'Modülü import eder',
+          'Hata yakalar',
+        ], 1, 'Import edildiğinde bu blok çalışmaz.'),
+        q('Her .py dosyası ne olarak kullanılabilir?', ['Sadece script', 'Sadece modül', 'Hem script hem modül', 'Hiçbiri'], 2, 'Dosyalar hem doğrudan çalıştırılabilir hem import edilebilir.'),
+      ],
+    },
+    {
+      id: 'm07-l04',
+      title: 'pip ve Sanal Ortam (venv)',
+      minutes: 7,
+      goal: 'Paket kurmayı ve projeleri birbirinden izole etmeyi öğren.',
+      sections: [
+        p('Python’un standart kütüphanesi her ihtiyacı karşılamaz. Üçüncü taraf paketleri <code>pip</code> ile kurarsın:'),
+        code(`pip install requests\npip install pandas==2.2.0\npip list\npip freeze > requirements.txt`, { runnable: false, caption: 'Terminal komutları' }),
+        p('Her proje için <strong>sanal ortam</strong> oluşturmak, paket çakışmalarını önler:'),
+        code(`python -m venv .venv\nsource .venv/bin/activate   # Windows: .venv\\Scripts\\activate\npip install requests\ndeactivate`, { runnable: false, caption: 'venv' }),
+        info('Bu uygulamada Pyodide’ın hazır paketleri kullanılır; pip ile kurulum tarayıcıda yapılmaz. Ama gerçek projelerde venv şarttır.'),
+        tip('<code>requirements.txt</code> dosyası, projenin bağımlılıklarını başka makinelerde yeniden kurmak için kullanılır.'),
+      ],
+      task: task(
+        '<code>sys</code> modülünü kullanarak Python’un ana sürüm numarasını <code>major</code> ve tam sürüm metnini <code>surum</code> değişkenine al.',
+        'import sys\n\nmajor = \nsurum = \n',
+        [
+          'assert major == 3',
+          'assert surum.startswith("3.")',
+        ],
+        'import sys\nmajor = sys.version_info.major\nsurum = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"',
+        'sys.version_info bir tuple benzeri yapıdır; .major ve .minor alanları vardır.',
+      ),
+      quiz: [
+        q('Paket kurmak için hangi araç kullanılır?', ['npm', 'pip', 'apt', 'gem'], 1, 'Python paketleri pip ile kurulur.'),
+        q('Sanal ortam oluşturmak için hangi komut kullanılır?', [
+          'python -m venv .venv',
+          'python venv create',
+          'pip venv',
+          'virtualenv --delete',
+        ], 0, 'python -m venv .venv sanal ortam oluşturur.'),
+        q('requirements.txt ne işe yarar?', [
+          'Kod çalıştırır',
+          'Bağımlılıkları listeler',
+          'Veritabanı oluşturur',
+          'Sunucu başlatır',
+        ], 1, 'Projenin paket bağımlılıklarını kaydeder.'),
+      ],
+    },
+    {
+      id: 'm07-l05',
+      title: 'JSON ve CSV ile Çalışma',
+      minutes: 9,
+      goal: 'Yapılandırılmış veriyi JSON ve CSV formatlarında okuyup yaz.',
+      sections: [
+        p('JSON, API’lerde ve yapılandırma dosyalarında yaygın kullanılan bir veri formatıdır. Python sözlükleriyle doğrudan eşleşir.'),
+        code(`import json\n\nmetin = '{"ad": "Ada", "yas": 21}'\nveri = json.loads(metin)\nprint(veri["ad"])\n\nyeni = json.dumps({"x": 1, "y": 2})\nprint(yeni)`, { caption: 'JSON' }),
+        p('CSV, satır ve virgüllerden oluşan tablo formatıdır. <code>csv</code> modülü okuma/yazmayı kolaylaştırır.'),
+        code(`import csv, io\n\nmetin = "ad,yas\\nAda,21\\nBora,19\\n"\nsatirlar = list(csv.DictReader(io.StringIO(metin)))\nprint(satirlar[0]["ad"])`, { caption: 'CSV okuma' }),
+        warn('JSON’da anahtarlar çift tırnaklı olmalıdır. Tek tırnaklı JSON geçersizdir; <code>json.loads</code> hata verir.'),
+      ],
+      task: task(
+        'JSON metnini <code>json.loads</code> ile ayrıştırıp <code>ad</code> değişkenini al; <code>json.dumps</code> ile <code>{"x": 1}</code> sözlüğünü <code>metin</code> değişkenine çevir. CSV metninden ilk kişinin adını <code>ilk_ad</code> değişkenine al.',
+        'import json\nimport csv\nimport io\n\nveri = json.loads(\'{"ad": "Ada", "yas": 21}\')\nad = \nmetin = \n\ncsv_metni = "ad,yas\\nAda,21\\nBora,19\\n"\nsatirlar = list(csv.DictReader(io.StringIO(csv_metni)))\nilk_ad = \n',
+        [
+          'assert ad == "Ada"',
+          'assert json.loads(metin) == {"x": 1}',
+          'assert ilk_ad == "Ada"',
+        ],
+        'import json\nimport csv\nimport io\n\nveri = json.loads(\'{"ad": "Ada", "yas": 21}\')\nad = veri["ad"]\nmetin = json.dumps({"x": 1})\n\ncsv_metni = "ad,yas\\nAda,21\\nBora,19\\n"\nsatirlar = list(csv.DictReader(io.StringIO(csv_metni)))\nilk_ad = satirlar[0]["ad"]',
+        'Sözlükten anahtarla değer al; json.dumps sözlüğü metne çevirir; DictReader satırları sözlük yapar.',
+      ),
+      quiz: [
+        q('json.loads() ne yapar?', ['Sözlüğü metne çevirir', 'Metni Python nesnesine çevirir', 'Dosya siler', 'CSV okur'], 1, 'loads, JSON metnini ayrıştırır.'),
+        q('json.dumps() ne döndürür?', ['Sözlük', 'JSON metni', 'Liste', 'Sayı'], 1, 'dumps, Python nesnesini JSON string’e çevirir.'),
+        q('CSV satırlarını sözlük olarak okumak için hangi sınıf kullanılır?', ['csv.reader', 'csv.DictReader', 'csv.writer', 'csv.DictWriter'], 1, 'DictReader, başlık satırını anahtar olarak kullanır.'),
+      ],
+    },
+  ],
+};

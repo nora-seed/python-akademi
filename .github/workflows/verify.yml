@@ -1,0 +1,19 @@
+name: İçerik doğrulama
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Python sürümü
+        run: python3 --version
+      - name: İçerik ve görev testleri
+        run: node scripts/verify-content.mjs

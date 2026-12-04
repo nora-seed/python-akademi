@@ -1,0 +1,173 @@
+import { p, code, tip, warn, info, list, table, task, q } from './helpers.js';
+
+export default {
+  id: 'm06',
+  level: 'orta',
+  title: 'Fonksiyonlar',
+  icon: '🧩',
+  description: 'Kodu yeniden kullanılabilir parçalara böl: parametreler, kapsam, lambda ve type hint.',
+  lessons: [
+    {
+      id: 'm06-l01',
+      title: 'Fonksiyon Tanımlama ve return',
+      minutes: 8,
+      goal: 'def ile fonksiyon tanımlamayı, parametre almayı ve değer döndürmeyi öğren.',
+      sections: [
+        p('Fonksiyon, belirli bir işi yapan kod bloğudur. <code>def</code> ile tanımlanır; <code>return</code> ile sonuç döndürür.'),
+        code(`def topla(a, b):\n    return a + b\n\nsonuc = topla(3, 5)\nprint(sonuc)  # 8`, { caption: 'Basit fonksiyon' }),
+        p('Fonksiyonlar, aynı kodu tekrar yazmadan farklı değerlerle çalıştırmanı sağlar:'),
+        code(`def kare(x):\n    return x * x\n\nfor sayi in range(1, 5):\n    print(sayi, kare(sayi))`, { caption: 'Fonksiyonu tekrar kullanma' }),
+        warn('return yazılmazsa fonksiyon <code>None</code> döndürür. Sonucu kullanacaksan return eklemeyi unutma.'),
+        tip('Fonksiyon adı fiil veya fiil öbeği olsun: <code>hesapla_ortalama</code>, <code>temizle_metin</code>.'),
+      ],
+      task: task(
+        '<code>kare(x)</code> fonksiyonu x’in karesini, <code>merhaba(isim)</code> fonksiyonu <code>Merhaba, isim!</code> metnini döndürsün.',
+        'def kare(x):\n    pass\n\ndef merhaba(isim):\n    pass\n',
+        [
+          'assert kare(4) == 16',
+          'assert kare(0) == 0',
+          'assert merhaba("Ada") == "Merhaba, Ada!"',
+        ],
+        'def kare(x):\n    return x * x\n\ndef merhaba(isim):\n    return f"Merhaba, {isim}!"',
+        'Her fonksiyonda return kullan; metin için f-string yaz.',
+      ),
+      quiz: [
+        q('Fonksiyon tanımlamak için hangi anahtar kelime kullanılır?', ['func', 'def', 'function', 'lambda'], 1, 'Python’da def kullanılır.'),
+        q('return yazılmayan fonksiyon ne döndürür?', ['0', 'None', 'Hata', 'True'], 1, 'Değer döndürülmezse None döner.'),
+        q('topla(2, 3) çağrısında 2 ve 3 ne adlandırılır?', ['Argüman', 'Değişken', 'Metot', 'Modül'], 0, 'Fonksiyona verilen değerlere argüman denir.'),
+      ],
+    },
+    {
+      id: 'm06-l02',
+      title: 'Parametreler: Varsayılan, *args, **kwargs',
+      minutes: 9,
+      goal: 'Varsayılan değerleri, anahtar kelime argümanlarını ve değişken sayıda parametreyi öğren.',
+      sections: [
+        p('Parametrelere varsayılan değer verebilirsin. Varsayılanlı parametreler, zorunlu parametrelerden sonra gelmelidir.'),
+        code(`def selamla(isim, mesaj="Merhaba"):\n    return f"{mesaj}, {isim}!"\n\nprint(selamla("Ada"))\nprint(selamla("Ada", "Günaydın"))\nprint(selamla(mesaj="Selam", isim="Bora"))`, { caption: 'Varsayılan ve keyword argüman' }),
+        p('<code>*args</code> değişken sayıda konum argümanını tuple olarak, <code>**kwargs</code> anahtar kelime argümanlarını sözlük olarak toplar.'),
+        code(`def toplam(*sayilar):\n    return sum(sayilar)\n\nprint(toplam(1, 2, 3))       # 6\nprint(toplam(5, 10, 15, 20)) # 50`, { caption: '*args' }),
+        code(`def profil(**bilgiler):\n    return bilgiler\n\nprint(profil(ad="Ada", yas=21))`, { caption: '**kwargs' }),
+        warn('Varsayılan değer olarak değiştirilebilir nesne (liste, sözlük) kullanmak sürpriz hatalara yol açabilir. <code>def f(x=[])</code> yerine <code>def f(x=None)</code> tercih et.'),
+      ],
+      task: task(
+        '<code>selamla(isim, mesaj="Merhaba")</code> ve <code>toplam(*sayilar)</code> fonksiyonlarını yaz.',
+        'def selamla(isim, mesaj="Merhaba"):\n    pass\n\ndef toplam(*sayilar):\n    pass\n',
+        [
+          'assert selamla("Ada") == "Merhaba, Ada!"',
+          'assert selamla("Ada", "Selam") == "Selam, Ada!"',
+          'assert toplam(1, 2, 3) == 6',
+          'assert toplam() == 0',
+        ],
+        'def selamla(isim, mesaj="Merhaba"):\n    return f"{mesaj}, {isim}!"\n\ndef toplam(*sayilar):\n    return sum(sayilar)',
+        'selamla’da f-string kullan; toplam’da *sayilar ile gelenleri sum() fonksiyonuna ver.',
+      ),
+      quiz: [
+        q('def f(a, b=2) tanımında f(5) çağrısı ne yapar?', ['Hata verir', 'a=5, b=2 ile çalışır', 'b=5, a=2 olur', 'None döndürür'], 1, 'b varsayılan değerini alır.'),
+        q('*args hangi tipte toplar?', ['Liste', 'Tuple', 'Sözlük', 'Set'], 1, '*args konum argümanlarını tuple olarak toplar.'),
+        q('**kwargs hangi tipte toplar?', ['Liste', 'Tuple', 'Sözlük', 'Set'], 2, '**kwargs anahtar kelime argümanlarını sözlük olarak toplar.'),
+      ],
+    },
+    {
+      id: 'm06-l03',
+      title: 'Kapsam (Scope): local, global, nonlocal',
+      minutes: 8,
+      goal: 'Değişkenlerin nerede geçerli olduğunu ve global/nonlocal kullanımını öğren.',
+      sections: [
+        p('Bir fonksiyonun içinde tanımlanan değişken <strong>yerel</strong>dir; fonksiyon bitince erişilemez. Dışarıdaki değişkenler ise global kapsamdadır.'),
+        code(`x = 10\n\ndef ic():\n    x = 5\n    return x\n\nprint(ic())  # 5\nprint(x)     # 10`, { caption: 'Yerel değişken globali gölgeler' }),
+        p('Global bir değişkeni fonksiyon içinden değiştirmek için <code>global</code>; dış fonksiyonun değişkenini değiştirmek için <code>nonlocal</code> kullanılır.'),
+        code(`sayac = 0\n\ndef artir():\n    global sayac\n    sayac += 1\n\nartir()\nartir()\nprint(sayac)  # 2`, { caption: 'global' }),
+        warn('Global değişkenleri gereksiz kullanmak kodu karmaşıklaştırır. Fonksiyonlara parametre vermek genellikle daha temizdir.'),
+      ],
+      task: task(
+        'Global <code>sayac = 0</code> değişkenini her çağrıda 1 artıran <code>artir()</code> fonksiyonunu yaz; iki kez çağır. Ayrıca yerel değişken döndüren <code>yerel_deger()</code> fonksiyonunu yaz.',
+        'sayac = 0\n\ndef artir():\n    pass\n\ndef yerel_deger():\n    pass\n\nartir()\nartir()\n',
+        [
+          'assert sayac == 2',
+          'assert yerel_deger() == 5',
+        ],
+        'sayac = 0\n\ndef artir():\n    global sayac\n    sayac += 1\n\ndef yerel_deger():\n    gizli = 5\n    return gizli\n\nartir()\nartir()',
+        'artir içinde global sayac yaz; yerel_deger içinde bir değişken tanımlayıp return et.',
+      ),
+      quiz: [
+        q('Fonksiyon içinde tanımlanan değişken nerede geçerlidir?', ['Her yerde', 'Sadece fonksiyon içinde', 'Sadece global', 'Hiçbir yerde'], 1, 'Yerel değişken yalnızca fonksiyon kapsamında geçerlidir.'),
+        q('Global değişkeni fonksiyon içinden değiştirmek için ne kullanılır?', ['local', 'global', 'nonlocal', 'static'], 1, 'global anahtar kelimesi gerekir.'),
+        q('nonlocal hangi durumda kullanılır?', [
+          'En dış kapsam',
+          'İç içe fonksiyonda dış fonksiyonun değişkeni',
+          'Modül importu',
+          'Sınıf tanımı',
+        ], 1, 'nonlocal, iç içe fonksiyonlarda bir üst kapsamdaki değişkeni hedefler.'),
+      ],
+    },
+    {
+      id: 'm06-l04',
+      title: 'Lambda, map, filter, sorted',
+      minutes: 8,
+      goal: 'Kısa fonksiyonları ve fonksiyonel araçları kullan.',
+      sections: [
+        p('<code>lambda</code>, tek satırlık isimsiz fonksiyon tanımlar. Genellikle başka bir fonksiyona argüman olarak verilir.'),
+        code(`kare = lambda x: x * x\nprint(kare(5))  # 25\n\nsayilar = [3, 1, 4, 2]\nprint(sorted(sayilar, key=lambda x: -x))  # [4, 3, 2, 1]`, { caption: 'lambda' }),
+        p('<code>map()</code> her elemana fonksiyon uygular; <code>filter()</code> koşulu sağlayanları seçer. İkisi de iterator döndürür; <code>list()</code> ile listeye çevrilir.'),
+        code(`sayilar = [1, 2, 3, 4, 5]\nkareler = list(map(lambda x: x * x, sayilar))\nciftler = list(filter(lambda x: x % 2 == 0, sayilar))\nprint(kareler)\nprint(ciftler)`, { caption: 'map ve filter' }),
+        tip('Basit dönüşümlerde comprehension genellikle daha okunaklıdır: <code>[x*x for x in sayilar]</code>.'),
+      ],
+      task: task(
+        '<code>map</code> ile <code>[1,2,3]</code> sayılarının karelerini <code>kareler</code>; <code>filter</code> ile 0–9 arası çiftleri <code>ciftler</code>; <code>sorted</code> ile <code>["Cem","Ada","Bora"]</code> listesini uzunluğa göre <code>isimler</code> oluştur.',
+        'kareler = \nciftler = \nisimler = \n',
+        [
+          'assert kareler == [1, 4, 9]',
+          'assert ciftler == [0, 2, 4, 6, 8]',
+          'assert isimler == ["Ada", "Cem", "Bora"]',
+        ],
+        'kareler = list(map(lambda x: x * x, [1, 2, 3]))\nciftler = list(filter(lambda x: x % 2 == 0, range(10)))\nisimler = sorted(["Cem", "Ada", "Bora"], key=lambda isim: (len(isim), isim))',
+        'map/filter sonucunu list() ile sar; sorted’a uzunluk ve alfabetik sıra için key ver.',
+      ),
+      quiz: [
+        q('lambda x: x+1 ne tür bir yapıdır?', ['Sınıf', 'İsimsiz fonksiyon', 'Modül', 'Döngü'], 1, 'lambda kısa, isimsiz fonksiyon tanımlar.'),
+        q('filter() ne döndürür?', ['Liste', 'Iterator', 'Sözlük', 'Sayı'], 1, 'filter bir iterator döndürür; list() ile listeye çevrilir.'),
+        q('sorted(liste, key=len) ne yapar?', [
+          'Uzunluğa göre sıralar',
+          'Alfabetik sıralar',
+          'Listeyi ters çevirir',
+          'Elemanları siler',
+        ], 0, 'key=len, her elemanın uzunluğuna göre sıralar.'),
+      ],
+    },
+    {
+      id: 'm06-l05',
+      title: 'Docstring ve Type Hint',
+      minutes: 8,
+      goal: 'Fonksiyonlarını belgelemeyi ve tip ipuçlarıyla niyetini göstermeyi öğren.',
+      sections: [
+        p('Docstring, fonksiyonun ne yaptığını açıklayan üç tırnaklı metindir. <code>help()</code> ve editörler bunu gösterir.'),
+        p('Type hint (tip ipucu), parametrelerin ve dönüş değerinin beklenen tipini belirtir. Python bunu çalışma zamanında zorunlu tutmaz ama okunabilirliği ve araç desteğini artırır.'),
+        code(`def ortalama(a: float, b: float) -> float:\n    """İki sayının ortalamasını döndürür."""\n    return (a + b) / 2\n\nprint(ortalama(10, 20))\nprint(ortalama.__doc__)\nprint(ortalama.__annotations__)`, { caption: 'Docstring + type hint' }),
+        list([
+          '<code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code> temel tiplerdir.',
+          '<code>list[int]</code>, <code>dict[str, int]</code> gibi generic tipler kullanılabilir.',
+          '<code>Optional[str]</code> yerine <code>str | None</code> (Python 3.10+) yazılabilir.',
+        ]),
+        tip('Kısa ve net docstring yaz: ne yapar, parametreler ne anlama gelir, ne döndürür.'),
+      ],
+      task: task(
+        '<code>ortalama(a: float, b: float) -> float</code> fonksiyonunu docstring ile yaz; iki sayının ortalamasını döndürsün.',
+        'def ortalama(a: float, b: float) -> float:\n    pass\n',
+        [
+          'assert ortalama(10, 20) == 15.0',
+          'assert ortalama(3, 4) == 3.5',
+          'assert ortalama.__doc__ and len(ortalama.__doc__) > 5',
+          'assert ortalama.__annotations__["return"] is float',
+        ],
+        'def ortalama(a: float, b: float) -> float:\n    """İki sayının ortalamasını döndürür."""\n    return (a + b) / 2',
+        'Fonksiyon gövdesinde üç tırnaklı açıklama ve return (a + b) / 2 kullan.',
+      ),
+      quiz: [
+        q('Docstring nasıl yazılır?', ['# ile', 'Üç tırnakla', '// ile', '<!-- --> ile'], 1, 'Docstring üç tırnaklı string olarak fonksiyonun ilk satırına yazılır.'),
+        q('Type hint çalışma zamanında tipi zorunlu tutar mı?', ['Evet', 'Hayır', 'Sadece int için', 'Sadece Pyodide’da'], 1, 'Type hint’ler çoğunlukla statik analiz ve dokümantasyon içindir.'),
+        q('-> float neyi belirtir?', ['Parametre tipini', 'Dönüş tipini', 'Değişken adını', 'Modül adını'], 1, '-> dönüş değerinin tipini belirtir.'),
+      ],
+    },
+  ],
+};
