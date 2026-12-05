@@ -11,6 +11,8 @@
   --header-h: 64px;
   --nav-h: 68px;
   --max: 1120px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --transition: 180ms ease;
 }
 
@@ -81,13 +83,14 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-h) + 16px);
+  scroll-padding-top: calc(var(--header-h) + var(--safe-top) + 16px);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   font-family: var(--font);
   background:
     radial-gradient(1000px 500px at 12% -10%, rgba(75, 139, 190, 0.16), transparent 60%),
@@ -95,7 +98,7 @@ body {
     var(--bg);
   color: var(--text);
   line-height: 1.6;
-  padding-bottom: calc(var(--nav-h) + 24px);
+  padding-bottom: calc(var(--nav-h) + 24px + var(--safe-bottom));
   overflow-x: hidden;
 }
 
@@ -203,7 +206,8 @@ code:not(pre code) {
   position: sticky;
   top: 0;
   z-index: 40;
-  height: var(--header-h);
+  height: calc(var(--header-h) + var(--safe-top));
+  padding-top: var(--safe-top);
   backdrop-filter: blur(14px);
   background: color-mix(in srgb, var(--bg) 78%, transparent);
   border-bottom: 1px solid var(--border-soft);
@@ -214,13 +218,14 @@ code:not(pre code) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   color: var(--text-strong);
 }
 
@@ -231,6 +236,7 @@ code:not(pre code) {
 .brand-mark {
   width: 40px;
   height: 40px;
+  flex: 0 0 auto;
   display: grid;
   place-items: center;
   border-radius: 12px;
@@ -246,11 +252,15 @@ code:not(pre code) {
   display: flex;
   flex-direction: column;
   line-height: 1.1;
+  min-width: 0;
 }
 
 .brand-text strong {
   font-size: 0.98rem;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand-text small {
@@ -264,6 +274,7 @@ code:not(pre code) {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex: 0 0 auto;
 }
 
 .icon-btn {
@@ -294,7 +305,7 @@ code:not(pre code) {
 .bottom-nav {
   position: fixed;
   left: 50%;
-  bottom: 10px;
+  bottom: calc(10px + var(--safe-bottom));
   transform: translateX(-50%);
   z-index: 45;
   width: min(100% - 20px, 560px);
@@ -763,7 +774,7 @@ code:not(pre code) {
 
 .module-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -856,7 +867,7 @@ code:not(pre code) {
 
 .quick-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 12px;
 }
 
@@ -1592,7 +1603,7 @@ textarea.editor {
 
 .lesson-sidebar {
   position: sticky;
-  top: calc(var(--header-h) + 18px);
+  top: calc(var(--header-h) + var(--safe-top) + 18px);
   display: grid;
   gap: 12px;
 }
@@ -2106,6 +2117,34 @@ textarea.editor {
   color: var(--text);
   max-width: min(520px, calc(100vw - 28px));
   width: 100%;
+  max-height: min(88dvh, 760px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius);
+}
+
+.dialog:not([open]) {
+  display: none;
+}
+
+.dialog.is-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  padding: max(14px, var(--safe-top)) 14px max(14px, var(--safe-bottom));
+  background: rgba(2, 6, 18, 0.68);
+  backdrop-filter: blur(4px);
+}
+
+.dialog.is-fallback .dialog-card {
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 28px - var(--safe-top) - var(--safe-bottom));
+  overflow: auto;
 }
 
 .dialog::backdrop {
@@ -2171,7 +2210,7 @@ textarea.editor {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--nav-h) + 18px);
+  bottom: calc(var(--nav-h) + 18px + var(--safe-bottom));
   transform: translate(-50%, 16px);
   z-index: 90;
   max-width: min(92vw, 440px);
@@ -2323,7 +2362,7 @@ textarea.editor {
   }
 
   .bottom-nav {
-    bottom: 6px;
+    bottom: calc(6px + var(--safe-bottom));
     width: calc(100% - 12px);
   }
 

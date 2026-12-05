@@ -26,6 +26,9 @@ import { escapeHtml, normalizeOutput, pluralTr } from './utils.js';
 const root = document.getElementById('lesson-root');
 const params = new URLSearchParams(location.search);
 const requestedId = params.get('id');
+
+let editor = null;
+let quizChecked = false;
 let lesson = requestedId ? getLesson(requestedId) : getFirstLesson();
 
 if (!lesson) {
@@ -39,9 +42,6 @@ if (!lesson) {
 } else {
   initLesson();
 }
-
-let editor = null;
-let quizChecked = false;
 
 function levelLabel(level) {
   return level === 'baslangic' ? 'Başlangıç' : level === 'orta' ? 'Orta' : 'İleri';
@@ -464,7 +464,7 @@ function initTask() {
         return;
       }
 
-      setTaskOutput(result.stdout || '(çıktı yok)');
+      setTaskOutput(result.stdout || '(Kod çıktı üretmedi. Test sonuçları aşağıda.)');
       renderTests(results);
       const passed = results.length > 0 && results.every((test) => test.pass);
       if (passed) {

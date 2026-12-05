@@ -144,6 +144,15 @@ function settingsMarkup() {
     </dialog>`;
 }
 
+function closeSettings(dialog) {
+  if (typeof dialog.close === 'function') {
+    dialog.close();
+  } else {
+    dialog.removeAttribute('open');
+    dialog.classList.remove('is-fallback');
+  }
+}
+
 function openSettings() {
   let dialog = document.getElementById('settings-dialog');
   if (!dialog) {
@@ -155,9 +164,9 @@ function openSettings() {
       setTheme(select.value);
       applyTheme();
     });
-    dialog.querySelector('[data-close-dialog]').addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-close-dialog]').addEventListener('click', () => closeSettings(dialog));
     dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
+      if (event.target === dialog) closeSettings(dialog);
     });
     dialog.querySelector('#export-btn').addEventListener('click', () => {
       downloadFile(`python-akademi-yedek-${new Date().toISOString().slice(0, 10)}.json`, exportProgress());
@@ -183,12 +192,29 @@ function openSettings() {
       setTimeout(() => location.reload(), 600);
     });
   }
-  dialog.showModal();
+  if (dialog.open) return;
+  if (typeof dialog.showModal === 'function') {
+    dialog.showModal();
+  } else {
+    dialog.setAttribute('open', '');
+    dialog.classList.add('is-fallback');
+  }
 }
 
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (location.protocol === 'file:') return;
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    try {
+      if (sessionStorage.getItem('pyakademi.reloaded') === '1') return;
+      sessionStorage.setItem('pyakademi.reloaded', '1');
+    } catch {
+      // oturum depolaması yoksa yine de yenile
+    }
+    location.reload();
+  });
   navigator.serviceWorker
     .register('./service-worker.js')
     .then((registration) => {
@@ -197,7 +223,7 @@ function registerServiceWorker() {
         if (!worker) return;
         worker.addEventListener('statechange', () => {
           if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-            toast('Yeni sürüm hazır. Sayfayı yenilemen yeterli.', 'info', 6000);
+            toast('Yeni sürüm hazır. Sayfa yenileniyor…', 'info', 4000);
           }
         });
       });
