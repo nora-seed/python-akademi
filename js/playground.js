@@ -71,7 +71,7 @@ const saveCode = debounce((code) => {
   }
 }, 350);
 
-const editor = createEditor(editorEl, savedCode ?? EXAMPLES[0].code, {
+const editor = createEditor(editorEl, savedCode && savedCode.trim() ? savedCode : EXAMPLES[0].code, {
   onChange: (code) => saveCode(code),
   placeholder: 'Python kodunu buraya yaz…',
 });
@@ -116,8 +116,25 @@ function clearConsole() {
   consoleEl.innerHTML = '';
 }
 
+let runningLine = null;
+
+function showRunning() {
+  if (!consoleEl) return;
+  clearConsole();
+  runningLine = document.createElement('span');
+  runningLine.className = 'line line--muted';
+  runningLine.textContent = 'Çalışıyor…\n';
+  consoleEl.appendChild(runningLine);
+}
+
+function clearRunning() {
+  if (runningLine && runningLine.parentNode) runningLine.remove();
+  runningLine = null;
+}
+
 function appendConsole(text, isError = false) {
   if (!consoleEl) return;
+  clearRunning();
   if (consoleEl.querySelector('.console-empty')) consoleEl.innerHTML = '';
   const line = document.createElement('span');
   line.className = `line${isError ? ' line--err' : ''}`;
@@ -130,8 +147,7 @@ async function run() {
   if (!runBtn) return;
   runBtn.disabled = true;
   runBtn.textContent = 'Çalışıyor…';
-  clearConsole();
-  appendConsole('Çalışıyor…\n', false);
+  showRunning();
   const started = performance.now();
 
   try {
@@ -147,10 +163,11 @@ async function run() {
       appendConsole(`→ ${result.result}\n`, false);
     }
     if (!result.error && !result.stdout && !result.result) {
-      appendConsole('(çıktı yok)\n', false);
+      appendConsole('Kod başarıyla çalıştı ama ekrana bir şey yazdırmadı. Çıktı için print(...) kullan.\n', false);
     }
     appendConsole(`\n— ${duration} sn\n`, false);
   } catch (error) {
+    clearRunning();
     appendConsole(error.message || 'Çalıştırma hatası.', true);
   } finally {
     runBtn.disabled = false;

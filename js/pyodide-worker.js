@@ -11,6 +11,11 @@ let initPromise = null;
 let streamDecoders = null;
 let streamBuffers = null;
 
+// Aynı anda tek çalıştırma olduğu için (runQueue) aktif isteğin kimliğini
+// tutmak yeterli. Akış parçaları bu kimlikle gönderilmezse ana iş parçacığı
+// onları eşleştiremez ve tüm çıktı sessizce kaybolur.
+let currentRunId = null;
+
 function post(message) {
   self.postMessage(message);
 }
@@ -30,7 +35,7 @@ function flushStream(stream, final = false) {
   const bytes = new Uint8Array(chunks);
   const text = streamDecoders[stream].decode(bytes, { stream: !final });
   streamBuffers[stream] = [];
-  if (text) post({ type: 'stream', stream, text });
+  if (text) post({ type: 'stream', id: currentRunId, stream, text });
 }
 
 function handleByte(stream, byte) {
@@ -115,6 +120,7 @@ async function runCode(payload) {
   const { id, code, stdin, tests } = payload;
   await init();
 
+  currentRunId = id;
   resetStreams();
   const globals = pyodide.toPy({});
   const testResults = [];

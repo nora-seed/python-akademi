@@ -29,7 +29,10 @@ export class PythonRunner {
   }
 
   createWorker() {
-    const worker = new Worker(new URL('./pyodide-worker.js', import.meta.url));
+    // Sürüm sorgusu, eski service worker önbelleğindeki worker dosyasının
+    // kullanılmasını engeller; güncelleme anında yeni worker indirilir.
+    const workerUrl = new URL('./pyodide-worker.js?v=1.0.2', import.meta.url);
+    const worker = new Worker(workerUrl);
     worker.onmessage = (event) => this.handleMessage(event.data);
     worker.onerror = (event) => {
       this.failAll(new Error(event.message || 'Python worker hatası.'));
@@ -82,7 +85,12 @@ export class PythonRunner {
       return;
     }
 
-    const entry = this.pending.get(data.id);
+    let entry = this.pending.get(data.id);
+    if (!entry && data.type === 'stream' && this.pending.size === 1) {
+      // Eski worker sürümleri akış parçalarına id eklemiyordu. Tek bekleyen
+      // istek varsa parçayı ona yönlendirerek çıktının kaybolmasını önle.
+      entry = this.pending.values().next().value;
+    }
     if (!entry) return;
 
     if (data.type === 'stream') {

@@ -333,7 +333,7 @@ function runSnippet(section, index) {
         appendOutput(output, `${result.result}\n`);
       }
       if (!body?.textContent && !result.error && !result.result) {
-        appendOutput(output, '(çıktı yok)\n');
+        appendOutput(output, 'Kod başarıyla çalıştı ama ekrana bir şey yazdırmadı. Çıktı için print(...) kullan.\n');
       }
     })
     .catch((error) => {
@@ -411,7 +411,8 @@ function initTask() {
         setTaskOutput(result.error, true);
         setTaskStatus('Hata');
       } else {
-        const text = result.stdout || result.result || '(çıktı yok)';
+        const text = result.stdout || result.result
+          || 'Kod başarıyla çalıştı ama ekrana bir şey yazdırmadı. Çıktı için print(...) kullan.';
         setTaskOutput(text);
         setTaskStatus('Tamamlandı');
       }

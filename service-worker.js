@@ -1,7 +1,7 @@
 /* Python Akademi — Service Worker
    Uygulama kabuğunu önbelleğe alır; Pyodide CDN dosyalarını çalışma zamanında saklar. */
 
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const CACHE = `pyakademi-static-v${VERSION}`;
 const RUNTIME = `pyakademi-runtime-v${VERSION}`;
 const PYODIDE_HOST = 'cdn.jsdelivr.net';
@@ -25,7 +25,7 @@ const PRECACHE = [
   './js/app.js',
   './js/editor.js',
   './js/runner.js',
-  './js/pyodide-worker.js',
+  './js/pyodide-worker.js?v=1.0.2',
   './js/home.js',
   './js/lesson.js',
   './js/playground.js',
